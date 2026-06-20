@@ -1,0 +1,95 @@
+{% extends "client_base.html" %}
+{% block title %}Home{% endblock %}
+{% block step1_class %}{% endblock %}
+{% block step2_class %}{% endblock %}
+{% block step3_class %}{% endblock %}
+{% block step1_num %}1{% endblock %}
+{% block step2_num %}2{% endblock %}
+{% block step3_num %}3{% endblock %}
+
+{% block content %}
+<div class="page-hdr">
+  <h1>Institution Data Portal</h1>
+  <p>Upload your student dataset, train a local model, and contribute to the federated learning network — without sharing any raw data.</p>
+</div>
+
+{% if not global_ready %}
+<div class="alert alert-warn" style="margin-bottom:20px">
+  <i class="ti ti-alert-triangle"></i>
+  <div>No global model found yet. Your first submission will start the federation. Run <code>python3 scripts/run_federation.py</code> first to initialise a baseline, or upload directly to train from scratch.</div>
+</div>
+{% else %}
+<div class="alert alert-success" style="margin-bottom:20px">
+  <i class="ti ti-check"></i>
+  <div>Global federated model is available. Your local training will be initialised from the latest global weights.</div>
+</div>
+{% endif %}
+
+<!-- How it works steps -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px">
+  <div class="card" style="text-align:center">
+    <div style="width:44px;height:44px;border-radius:50%;background:rgba(99,102,241,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
+      <i class="ti ti-upload" style="font-size:22px;color:#a5b4fc"></i>
+    </div>
+    <div style="font-weight:600;margin-bottom:6px">1 · Upload</div>
+    <p style="color:var(--muted);font-size:12.5px;line-height:1.6">Upload your institution's student CSV. Data stays on your machine — never leaves.</p>
+  </div>
+  <div class="card" style="text-align:center">
+    <div style="width:44px;height:44px;border-radius:50%;background:rgba(16,185,129,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
+      <i class="ti ti-cpu" style="font-size:22px;color:#6ee7b7"></i>
+    </div>
+    <div style="font-weight:600;margin-bottom:6px">2 · Train Locally</div>
+    <p style="color:var(--muted);font-size:12.5px;line-height:1.6">A logistic regression model trains on your local data, initialised from the global model.</p>
+  </div>
+  <div class="card" style="text-align:center">
+    <div style="width:44px;height:44px;border-radius:50%;background:rgba(245,158,11,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
+      <i class="ti ti-cloud-upload" style="font-size:22px;color:#fbbf24"></i>
+    </div>
+    <div style="font-weight:600;margin-bottom:6px">3 · Submit Weights</div>
+    <p style="color:var(--muted);font-size:12.5px;line-height:1.6">Only model weights (not student data) are submitted to the Flock aggregation server.</p>
+  </div>
+</div>
+
+<!-- Required columns -->
+<div class="card">
+  <div class="card-title">Required CSV Columns</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+    <div style="background:var(--s2);border-radius:8px;padding:10px 13px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:3px">Feature</div>
+      <code>attendance_rate</code>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">0.0 – 1.0</div>
+    </div>
+    <div style="background:var(--s2);border-radius:8px;padding:10px 13px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:3px">Feature</div>
+      <code>avg_quiz_score</code>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">0 – 100</div>
+    </div>
+    <div style="background:var(--s2);border-radius:8px;padding:10px 13px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:3px">Feature</div>
+      <code>assignment_completion_rate</code>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">0.0 – 1.0</div>
+    </div>
+    <div style="background:var(--s2);border-radius:8px;padding:10px 13px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:3px">Feature</div>
+      <code>login_frequency_per_week</code>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">0 – 7</div>
+    </div>
+    <div style="background:var(--s2);border-radius:8px;padding:10px 13px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:3px">Feature</div>
+      <code>forum_posts_per_week</code>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">0 – 20</div>
+    </div>
+    <div style="background:var(--s2);border-radius:8px;padding:10px 13px;border:1px solid rgba(245,158,11,.25)">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:3px">Label (required)</div>
+      <code>at_risk</code>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">0 or 1</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center">
+    <a href="/upload" class="btn btn-primary btn-lg"><i class="ti ti-upload"></i> Upload Dataset</a>
+    {% if submissions > 0 %}
+    <span style="font-size:12.5px;color:var(--muted)"><i class="ti ti-check" style="color:var(--green)"></i> {{ submissions }} submission{{ 's' if submissions != 1 }} this session</span>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

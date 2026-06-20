@@ -1,0 +1,138 @@
+{% extends "client_base.html" %}
+{% block title %}Upload{% endblock %}
+{% block step1_class %}active{% endblock %}
+{% block step2_class %}{% endblock %}
+{% block step3_class %}{% endblock %}
+{% block step1_num %}<i class="ti ti-upload" style="font-size:12px"></i>{% endblock %}
+{% block step2_num %}2{% endblock %}
+{% block step3_num %}3{% endblock %}
+
+{% block content %}
+<div class="page-hdr">
+  <h1>Upload Student Dataset</h1>
+  <p>Your CSV is processed locally. No raw data is transmitted anywhere.</p>
+</div>
+
+{% if error %}
+<div class="alert alert-error" style="margin-bottom:20px">
+  <i class="ti ti-alert-circle"></i>
+  <div>{{ error }}</div>
+</div>
+{% endif %}
+
+{% if not preview %}
+<!-- Upload form -->
+<form method="POST" enctype="multipart/form-data" id="uploadForm">
+  <div class="card">
+    <div class="field">
+      <label>Institution Name <span style="color:var(--red)">*</span></label>
+      <input type="text" name="school_name" placeholder="e.g. Riverside Academy" required/>
+      <div class="field-hint">Used to label model updates in the federation — not shared with other institutions.</div>
+    </div>
+
+    <div class="field">
+      <label>Student Dataset (CSV) <span style="color:var(--red)">*</span></label>
+      <div class="file-drop" id="dropZone">
+        <input type="file" name="dataset" accept=".csv" required id="fileInput"/>
+        <i class="ti ti-file-text"></i>
+        <div class="drop-title" id="dropTitle">Drop CSV here or click to browse</div>
+        <div class="drop-sub">Only .csv files · Data never leaves your browser session</div>
+      </div>
+    </div>
+
+    <div id="fileInfo" style="display:none;background:var(--s2);border-radius:8px;padding:11px 14px;margin-bottom:16px;font-size:12.5px;color:var(--muted)">
+      <i class="ti ti-file-check" style="color:var(--green);font-size:15px;vertical-align:-2px"></i>
+      <span id="fileName"></span>
+    </div>
+
+    <div style="display:flex;gap:10px;align-items:center">
+      <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+        <i class="ti ti-upload"></i> Upload &amp; Preview
+      </button>
+      <span style="font-size:12px;color:var(--muted)">We validate columns before training</span>
+    </div>
+  </div>
+</form>
+
+{% else %}
+<!-- Preview -->
+<div class="alert alert-success" style="margin-bottom:20px">
+  <i class="ti ti-check"></i>
+  <div><strong>Dataset validated successfully.</strong> {{ preview.rows }} students from <strong>{{ preview.school }}</strong> — ready to train.</div>
+</div>
+
+<div class="stats-row">
+  <div class="stat">
+    <div class="stat-label">Total Students</div>
+    <div class="stat-val">{{ preview.rows }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">At-Risk (labelled)</div>
+    <div class="stat-val" style="color:var(--amber)">{{ preview.at_risk }}</div>
+    <div class="stat-sub">{{ preview.risk_pct }}% of dataset</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Institution</div>
+    <div class="stat-val" style="font-size:14px;padding-top:4px">{{ preview.school }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Status</div>
+    <div class="stat-val" style="font-size:14px;color:var(--green);padding-top:4px"><i class="ti ti-check"></i> Valid</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="card-title">Feature Averages</div>
+  <div class="feat-grid">
+    {% for feat, val in preview.features.items() %}
+    <div class="feat-item">
+      <div class="feat-name">{{ feat }}</div>
+      <div class="feat-val">{{ val }}</div>
+      <div class="pbar" style="margin-top:6px">
+        <div class="pfill" style="width:{{ [val*100,100]|min|int if val<=1 else [val,100]|min|int }}%;background:var(--accent)"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div style="display:flex;gap:10px">
+  <form method="POST" action="/train">
+    <button type="submit" class="btn btn-green btn-lg"><i class="ti ti-cpu"></i> Train Local Model</button>
+  </form>
+  <a href="/upload" class="btn btn-outline"><i class="ti ti-refresh"></i> Upload Different File</a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const input = document.getElementById('fileInput');
+const dropZone = document.getElementById('dropZone');
+const dropTitle = document.getElementById('dropTitle');
+const fileInfo = document.getElementById('fileInfo');
+const fileName = document.getElementById('fileName');
+
+if (input) {
+  input.addEventListener('change', () => {
+    if (input.files[0]) {
+      dropTitle.textContent = input.files[0].name;
+      fileInfo.style.display = 'block';
+      fileName.textContent = input.files[0].name + ' (' + (input.files[0].size / 1024).toFixed(1) + ' KB)';
+    }
+  });
+
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) {
+      input.files = e.dataTransfer.files;
+      dropTitle.textContent = e.dataTransfer.files[0].name;
+    }
+  });
+}
+</script>
+{% endblock %}

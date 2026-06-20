@@ -1,0 +1,126 @@
+{% extends "client_base.html" %}
+{% block title %}Training Results{% endblock %}
+{% block step1_class %}done{% endblock %}
+{% block step2_class %}active{% endblock %}
+{% block step3_class %}{% endblock %}
+{% block step1_num %}<i class="ti ti-check" style="font-size:12px"></i>{% endblock %}
+{% block step2_num %}<i class="ti ti-cpu" style="font-size:12px"></i>{% endblock %}
+{% block step3_num %}3{% endblock %}
+
+{% block content %}
+<div class="page-hdr">
+  <h1>Local Training Complete</h1>
+  <p>Model trained on <strong>{{ school_name }}</strong> data — {{ n_train }} training / {{ n_test }} test samples
+    {% if used_global %}<span class="badge b-blue" style="vertical-align:middle">initialised from global model</span>{% else %}<span class="badge b-amber" style="vertical-align:middle">trained from scratch</span>{% endif %}
+  </p>
+</div>
+
+<div class="alert alert-success" style="margin-bottom:20px">
+  <i class="ti ti-check"></i>
+  <div>Local model trained successfully. <strong>No student data was transmitted</strong> — only the resulting model weights will be shared when you submit to the federation.</div>
+</div>
+
+<!-- Metrics -->
+<div class="stats-row" style="margin-bottom:20px">
+  <div class="stat">
+    <div class="stat-label">Accuracy</div>
+    <div class="stat-val" style="color:var(--green)">{{ "%.1f"|format(metrics.accuracy * 100) }}%</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Precision</div>
+    <div class="stat-val">{{ "%.1f"|format(metrics.precision * 100) }}%</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Recall</div>
+    <div class="stat-val">{{ "%.1f"|format(metrics.recall * 100) }}%</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">F1 Score</div>
+    <div class="stat-val" style="color:var(--accent)">{{ "%.4f"|format(metrics.f1) }}</div>
+  </div>
+</div>
+
+<!-- Metric bars -->
+<div class="card" style="margin-bottom:16px">
+  <div class="card-title">Performance Overview</div>
+  {% for name, val in [('Accuracy', metrics.accuracy), ('Precision', metrics.precision), ('Recall', metrics.recall), ('F1 Score', metrics.f1)] %}
+  <div style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px">
+      <span style="color:var(--muted)">{{ name }}</span>
+      <span style="font-weight:600">{{ "%.4f"|format(val) }}</span>
+    </div>
+    <div class="pbar">
+      <div class="pfill" style="width:{{ (val*100)|int }}%;background:{% if val>=0.8 %}var(--green){% elif val>=0.6 %}var(--accent){% else %}var(--amber){% endif %}"></div>
+    </div>
+  </div>
+  {% endfor %}
+  <div style="margin-top:4px">
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px">
+      <span style="color:var(--muted)">Predicted At-Risk Rate</span>
+      <span style="font-weight:600">{{ "%.1f"|format(metrics.risk_rate * 100) }}%</span>
+    </div>
+    <div class="pbar">
+      <div class="pfill" style="width:{{ (metrics.risk_rate*100)|int }}%;background:var(--amber)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Top risk students -->
+<div class="card" style="margin-bottom:20px">
+  <div class="card-title">Top 10 Highest-Risk Students (Anonymized)</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Student ID</th><th>Risk Score</th><th>Risk Bar</th><th>Predicted</th><th>True Label</th></tr>
+      </thead>
+      <tbody>
+        {% for row in risk_rows %}
+        <tr>
+          <td><code>{{ row.student_id }}</code></td>
+          <td><strong>{{ row.risk_score }}%</strong></td>
+          <td style="width:100px">
+            <div class="pbar">
+              <div class="pfill" style="width:{{ row.risk_score|int }}%;background:{% if row.risk_score>=75 %}var(--red){% elif row.risk_score>=55 %}var(--amber){% else %}var(--accent){% endif %}"></div>
+            </div>
+          </td>
+          <td>
+            {% if row.predicted == 1 %}
+              <span class="badge b-red">At-Risk</span>
+            {% else %}
+              <span class="badge b-green">Safe</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if row.true_label == 1 %}
+              <span class="badge b-red">At-Risk</span>
+            {% else %}
+              <span class="badge b-green">Safe</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Privacy reminder + submit -->
+<div class="card" style="border-color:rgba(16,185,129,.2);background:rgba(16,185,129,.04)">
+  <div style="display:flex;align-items:flex-start;gap:14px">
+    <i class="ti ti-lock" style="font-size:28px;color:var(--green);flex-shrink:0;margin-top:2px"></i>
+    <div>
+      <div style="font-weight:600;margin-bottom:5px">Privacy preserved — ready to submit</div>
+      <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:14px">
+        Only the model's <strong style="color:var(--text)">coefficient weights and intercepts</strong> will be sent to the Flock aggregation server — not the student dataset, not individual predictions, not any personally identifiable information.
+      </p>
+      <div style="display:flex;gap:10px">
+        <form method="POST" action="/submit">
+          <button type="submit" class="btn btn-green btn-lg"><i class="ti ti-cloud-upload"></i> Submit Weights to Federation</button>
+        </form>
+        <a href="/upload" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Back</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

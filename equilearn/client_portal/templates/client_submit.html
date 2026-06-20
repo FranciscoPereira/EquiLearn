@@ -1,0 +1,88 @@
+{% extends "client_base.html" %}
+{% block title %}Submitted{% endblock %}
+{% block step1_class %}done{% endblock %}
+{% block step2_class %}done{% endblock %}
+{% block step3_class %}active{% endblock %}
+{% block step1_num %}<i class="ti ti-check" style="font-size:12px"></i>{% endblock %}
+{% block step2_num %}<i class="ti ti-check" style="font-size:12px"></i>{% endblock %}
+{% block step3_num %}<i class="ti ti-cloud-upload" style="font-size:12px"></i>{% endblock %}
+
+{% block content %}
+<div class="page-hdr">
+  <h1>Weights Submitted</h1>
+  <p>{{ school_name }} has successfully contributed to the federated model.</p>
+</div>
+
+<div class="alert alert-success" style="margin-bottom:24px">
+  <i class="ti ti-circle-check"></i>
+  <div>
+    <strong>Model weights submitted to the Flock federation server.</strong><br>
+    <span style="font-size:12.5px">{{ total_submissions }} institution{{ 's have' if total_submissions != 1 else ' has' }} submitted this session.
+    {% if agg_done %} A new FedAvg aggregation round has been completed and the global model updated.{% endif %}
+    </span>
+  </div>
+</div>
+
+{% if agg_done %}
+<div class="alert alert-info" style="margin-bottom:20px">
+  <i class="ti ti-refresh"></i>
+  <div>Global model updated via FedAvg — the aggregated weights are now available to all institutions on the next training round.</div>
+</div>
+{% endif %}
+
+<!-- Summary card -->
+<div class="card" style="margin-bottom:16px">
+  <div class="card-title">Submission Summary — {{ school_name }}</div>
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-label">Accuracy</div>
+      <div class="stat-val" style="color:var(--green)">{{ "%.1f"|format(metrics.accuracy * 100) }}%</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">F1 Score</div>
+      <div class="stat-val" style="color:var(--accent)">{{ "%.4f"|format(metrics.f1) }}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Recall</div>
+      <div class="stat-val">{{ "%.1f"|format(metrics.recall * 100) }}%</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Submitted</div>
+      <div class="stat-val" style="font-size:14px;color:var(--green);padding-top:4px"><i class="ti ti-check"></i> Done</div>
+    </div>
+  </div>
+</div>
+
+<!-- What was sent -->
+<div class="card" style="margin-bottom:20px">
+  <div class="card-title">What Was Transmitted</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div style="background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.15);border-radius:8px;padding:13px">
+      <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px"><i class="ti ti-check"></i> SENT to federation</div>
+      <ul style="color:var(--muted);font-size:12.5px;line-height:1.8;list-style:none">
+        <li>• Model coefficient weights (float array)</li>
+        <li>• Model intercept values</li>
+        <li>• Feature scaler statistics</li>
+        <li>• Institution name (label only)</li>
+      </ul>
+    </div>
+    <div style="background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.15);border-radius:8px;padding:13px">
+      <div style="font-size:12px;font-weight:600;color:var(--red);margin-bottom:6px"><i class="ti ti-x"></i> NEVER transmitted</div>
+      <ul style="color:var(--muted);font-size:12.5px;line-height:1.8;list-style:none">
+        <li>• Student records or identifiers</li>
+        <li>• Individual predictions or scores</li>
+        <li>• Raw attendance / grade data</li>
+        <li>• Any personally identifiable info</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Actions -->
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+  <a href="/upload" class="btn btn-primary"><i class="ti ti-upload"></i> Submit Another Institution</a>
+  <a href="http://localhost:5050/dashboard" target="_blank" class="btn btn-outline"><i class="ti ti-external-link"></i> View Admin Dashboard</a>
+  <a href="/" class="btn btn-outline"><i class="ti ti-home"></i> Home</a>
+</div>
+
+{% endblock %}

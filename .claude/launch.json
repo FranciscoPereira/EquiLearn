@@ -7,5 +7,12 @@
       "runtimeArgs": ["scripts/run_dashboard.py"],
       "port": 5050
     }
+  ,
+    {
+      "name": "equilearn-client",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["scripts/run_client_portal.py"],
+      "port": 5051
+    }
   ]
 }
