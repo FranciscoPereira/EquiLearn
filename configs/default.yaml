@@ -1,0 +1,30 @@
+federation:
+  rounds: 5
+  data_dir: data
+  model_dir: models
+
+data:
+  n_samples_per_school: 700
+  train_ratio: 0.8
+
+model:
+  type: sgd_logistic        # SGDClassifier with log_loss
+  max_iter: 200
+  random_state: 42
+
+privacy:
+  differential_privacy: false
+  epsilon: 1.0
+  delta: 1.0e-5
+  clip_norm: 1.0
+
+fairness:
+  protected_attributes:
+    - first_gen
+    - pell_grant
+  fairness_threshold: 0.10
+
+dashboard:
+  host: 0.0.0.0
+  port: 5050
+  debug: true

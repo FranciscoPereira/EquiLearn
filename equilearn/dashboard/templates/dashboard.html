@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <h1>📊 Federation Dashboard</h1>
+  <p>{{ n_rounds }} rounds of federated learning across all institutions — local vs. global model comparison</p>
+</div>
+
+<!-- Panel 1: Risk Rate Bar Chart -->
+<div class="section">
+  <div class="section-header">
+    <span class="dot"></span>
+    <h2>Panel 1 — Student Risk Levels by School</h2>
+  </div>
+  <div class="card">
+    <p style="color:var(--muted); font-size:0.85rem; margin-bottom:1.25rem;">Percentage of students predicted at-risk — local model (school-only training) vs. global federated model.</p>
+    <div class="chart-wrap">
+      <canvas id="riskChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Panel 2: F1 over rounds line chart -->
+<div class="section">
+  <div class="section-header">
+    <span class="dot" style="background:var(--accent2)"></span>
+    <h2>Panel 2 — Model Performance over FL Rounds</h2>
+  </div>
+  <div class="card">
+    <p style="color:var(--muted); font-size:0.85rem; margin-bottom:1.25rem;">Average F1 score across all institutions — local vs. global model per communication round.</p>
+    <div class="chart-wrap">
+      <canvas id="roundsChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Panel 3: Intervention Table -->
+<div class="section">
+  <div class="section-header">
+    <span class="dot" style="background:var(--accent3)"></span>
+    <h2>Panel 3 — Suggested Interventions (Top 20 Highest Risk)</h2>
+  </div>
+  <div class="card" style="padding:0; overflow:hidden;">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student ID</th>
+          <th>School</th>
+          <th>Risk Score</th>
+          <th>Level</th>
+          <th>Suggested Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in intervention_rows %}
+        <tr>
+          <td style="color:var(--muted)">{{ loop.index }}</td>
+          <td><code style="font-family:monospace; color:var(--accent)">{{ row.student_id }}</code></td>
+          <td>{{ row.school }}</td>
+          <td>{{ row.risk_score }}</td>
+          <td><span class="badge badge-{{ row.risk_level|lower }}">{{ row.risk_level }}</span></td>
+          <td style="color:var(--muted)">{{ row.action }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Panel 4: Accuracy / Precision / Recall / F1 table -->
+<div class="section">
+  <div class="section-header">
+    <span class="dot" style="background:#a855f7"></span>
+    <h2>Panel 4 — Model Performance Metrics (Last Round)</h2>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">🏫 Local Models (per school)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>School</th>
+            <th>Accuracy</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in perf_local %}
+          <tr>
+            <td style="font-size:0.8rem">{{ m.school }}</td>
+            <td>{{ m.accuracy }}</td>
+            <td>{{ m.precision }}</td>
+            <td>{{ m.recall }}</td>
+            <td><strong>{{ m.f1 }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">🌍 Global Federated Model (per school test set)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>School</th>
+            <th>Accuracy</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in perf_global %}
+          <tr>
+            <td style="font-size:0.8rem">{{ m.school }}</td>
+            <td>{{ m.accuracy }}</td>
+            <td>{{ m.precision }}</td>
+            <td>{{ m.recall }}</td>
+            <td><strong style="color:var(--accent2)">{{ m.f1 }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const chartData = {{ chart_data|safe }};
+const roundsData = {{ rounds_chart|safe }};
+
+const chartDefaults = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: { labels: { color: '#94a3b8', font: { size: 12 } } },
+    tooltip: { backgroundColor: '#1a1d27', borderColor: '#2e3150', borderWidth: 1, titleColor: '#e2e8f0', bodyColor: '#94a3b8' }
+  },
+  scales: {
+    x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: '#1e2235' } },
+    y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: '#1e2235' } }
+  }
+};
+
+// Risk rate bar chart
+new Chart(document.getElementById('riskChart'), {
+  type: 'bar',
+  data: {
+    labels: chartData.labels,
+    datasets: [
+      {
+        label: 'Local Model (%)',
+        data: chartData.local,
+        backgroundColor: 'rgba(99,102,241,0.6)',
+        borderColor: '#6366f1',
+        borderWidth: 1,
+        borderRadius: 6,
+      },
+      {
+        label: 'Global Model (%)',
+        data: chartData.global,
+        backgroundColor: 'rgba(16,185,129,0.6)',
+        borderColor: '#10b981',
+        borderWidth: 1,
+        borderRadius: 6,
+      },
+    ]
+  },
+  options: {
+    ...chartDefaults,
+    scales: {
+      ...chartDefaults.scales,
+      y: { ...chartDefaults.scales.y, title: { display: true, text: 'At-Risk %', color: '#94a3b8' } }
+    }
+  }
+});
+
+// F1 over rounds line chart
+new Chart(document.getElementById('roundsChart'), {
+  type: 'line',
+  data: {
+    labels: roundsData.rounds.map(r => 'Round ' + r),
+    datasets: [
+      {
+        label: 'Avg Local F1',
+        data: roundsData.avg_local_f1,
+        borderColor: '#6366f1',
+        backgroundColor: 'rgba(99,102,241,0.1)',
+        tension: 0.3,
+        pointRadius: 5,
+        fill: true,
+      },
+      {
+        label: 'Avg Global F1',
+        data: roundsData.avg_global_f1,
+        borderColor: '#10b981',
+        backgroundColor: 'rgba(16,185,129,0.1)',
+        tension: 0.3,
+        pointRadius: 5,
+        fill: true,
+      }
+    ]
+  },
+  options: {
+    ...chartDefaults,
+    scales: {
+      ...chartDefaults.scales,
+      y: { ...chartDefaults.scales.y, min: 0, max: 1, title: { display: true, text: 'F1 Score', color: '#94a3b8' } }
+    }
+  }
+});
+</script>
+{% endblock %}

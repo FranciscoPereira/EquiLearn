@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <h1>🎓 EquiLearn — Federated Student Risk Prediction</h1>
+  <p>Privacy-preserving early intervention across {{ n_schools }} institutions · {{ n_rounds }} federation rounds completed · Powered by Flock SDK</p>
+</div>
+
+<!-- Summary stats -->
+<div class="grid-4">
+  <div class="card">
+    <div class="card-title">Total Students</div>
+    <div class="card-value">{{ total }}</div>
+    <div class="card-sub">Across {{ n_schools }} schools</div>
+  </div>
+  <div class="card">
+    <div class="card-title">At-Risk Predicted</div>
+    <div class="card-value" style="color: var(--accent3)">{{ at_risk }}</div>
+    <div class="card-sub">{{ "%.1f"|format(at_risk / total * 100) }}% of population</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Global Model F1</div>
+    <div class="card-value" style="color: var(--accent2)">{{ avg_f1 }}</div>
+    <div class="card-sub">After {{ n_rounds }} FL rounds</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Privacy Level</div>
+    <div class="card-value" style="color: var(--accent); font-size:1.4rem">FERPA ✓</div>
+    <div class="card-sub">No raw data shared</div>
+  </div>
+</div>
+
+<!-- Sampled students -->
+<div class="section">
+  <div class="section-header">
+    <span class="dot"></span>
+    <h2>Randomly Sampled Students (Anonymized)</h2>
+  </div>
+  <div class="card" style="padding: 0; overflow: hidden;">
+    <table>
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Institution</th>
+          <th>Risk Score</th>
+          <th>Risk Level</th>
+          <th>Suggested Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sampled %}
+        <tr>
+          <td><code style="font-family:monospace; color:var(--accent)">{{ s.student_id }}</code></td>
+          <td>{{ s.school }}</td>
+          <td>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="background:var(--surface2); border-radius:4px; width:80px; height:6px; overflow:hidden;">
+                <div style="background:{% if s.risk_score >= 0.75 %}var(--danger){% elif s.risk_score >= 0.55 %}var(--accent3){% elif s.risk_score >= 0.40 %}var(--accent){% else %}var(--accent2){% endif %}; width:{{ (s.risk_score * 100)|int }}%; height:100%;"></div>
+              </div>
+              {{ "%.1f"|format(s.risk_score * 100) }}%
+            </div>
+          </td>
+          <td>
+            <span class="badge badge-{{ s.risk_level|lower }}">{{ s.risk_level }}</span>
+          </td>
+          <td style="color:var(--muted)">{{ s.intervention }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- How it works -->
+<div class="section">
+  <div class="section-header">
+    <span class="dot" style="background:var(--accent2)"></span>
+    <h2>How EquiLearn Works</h2>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div style="font-size:1.5rem; margin-bottom:0.75rem;">🏫 → 🔒 → ☁️</div>
+      <h3 style="font-size:1rem; margin-bottom:0.5rem;">Federated Training (Flock SDK)</h3>
+      <p style="color:var(--muted); font-size:0.875rem; line-height:1.6;">Each school trains a local <strong>SGDClassifier</strong> (logistic regression) on its own student data. Only serialized model parameters — never raw records — are sent to the Flock aggregation server.</p>
+    </div>
+    <div class="card">
+      <div style="font-size:1.5rem; margin-bottom:0.75rem;">⚖️ → 🌍 → 📊</div>
+      <h3 style="font-size:1rem; margin-bottom:0.5rem;">FedAvg Aggregation</h3>
+      <p style="color:var(--muted); font-size:0.875rem; line-height:1.6;">The Flock server applies <strong>Federated Averaging</strong> — averaging coefficients and intercepts across all clients — to produce a global model that generalises across institutions without seeing any individual student.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
