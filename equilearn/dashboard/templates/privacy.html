@@ -1,136 +1,147 @@
 {% extends "base.html" %}
 {% block title %}Privacy{% endblock %}
+{% block page_title %}Privacy & Compliance{% endblock %}
+{% block page_sub %}FERPA · GDPR · Differential Privacy · Audit Logging{% endblock %}
 
 {% block content %}
-<div class="page-hero">
-  <h1>🔒 Privacy & Compliance</h1>
-  <p>EquiLearn is designed from the ground up for FERPA and GDPR compliance</p>
-</div>
 
-<!-- Main guarantee card -->
-<div class="card" style="border-color: var(--accent2); background: linear-gradient(135deg, var(--surface) 0%, rgba(16,185,129,0.06) 100%); margin-bottom:1.5rem;">
-  <div style="font-size: 2.5rem; margin-bottom: 1rem;">🛡️</div>
-  <h2 style="font-size: 1.3rem; margin-bottom: 0.75rem; color: var(--accent2)">Core Privacy Guarantee</h2>
-  <p style="font-size: 1.05rem; line-height: 1.7; color: var(--text);">
-    <strong>No raw student records leave the institution.</strong>
-    Only model updates (gradients/parameters) are shared via the <strong>Flock SDK</strong> —
-    fully <strong>GDPR &amp; FERPA compliant</strong>.
-  </p>
-</div>
-
-<!-- How it's enforced -->
-<div class="section">
-  <div class="section-header">
-    <span class="dot"></span>
-    <h2>How Privacy Is Enforced</h2>
+<!-- Core guarantee -->
+<div class="card gap" style="border-color:rgba(16,185,129,.25);background:linear-gradient(135deg,var(--surface) 0%,rgba(16,185,129,.05) 100%)">
+  <div style="display:flex;align-items:flex-start;gap:16px">
+    <div style="font-size:32px;line-height:1">🛡️</div>
+    <div>
+      <div style="font-size:15px;font-weight:600;color:#6ee7b7;margin-bottom:8px">Core Privacy Guarantee</div>
+      <p style="font-size:14px;line-height:1.7;color:var(--text)">
+        <strong>No raw student records leave the institution.</strong>
+        Only model updates (gradients/parameters) are shared via the <strong>Flock SDK</strong> —
+        fully <strong>GDPR &amp; FERPA compliant</strong>.
+      </p>
+    </div>
   </div>
-  <div class="grid-2">
-    <div class="card">
-      <h3 style="font-size:1rem; margin-bottom:0.6rem;">📡 Federated Learning (Flock SDK)</h3>
-      <p style="color:var(--muted); font-size:0.875rem; line-height:1.7;">Each institution's student data stays on-premises. The Flock SDK serializes only the <em>model coefficients</em> and <em>intercepts</em> — abstract numerical weights that carry no individual student information — and transmits those to the aggregation server.</p>
+</div>
+
+<!-- How enforced -->
+<div class="sec-hdr">
+  <h2><i class="ti ti-shield-check"></i> How Privacy Is Enforced</h2>
+</div>
+<div class="grid-2 gap">
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div style="background:rgba(99,102,241,.15);width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center">
+        <i class="ti ti-topology-star-3" style="font-size:18px;color:#a5b4fc"></i>
+      </div>
+      <strong style="font-size:13px">Federated Learning (Flock SDK)</strong>
     </div>
-    <div class="card">
-      <h3 style="font-size:1rem; margin-bottom:0.6rem;">⚖️ Federated Averaging (FedAvg)</h3>
-      <p style="color:var(--muted); font-size:0.875rem; line-height:1.7;">The central server averages weight vectors from all clients. The resulting global model cannot be used to reconstruct any individual student's record — it represents a mathematical average of learned patterns, not a stored dataset.</p>
+    <p style="color:var(--muted);line-height:1.7">Each institution's student data stays on-premises. The Flock SDK serializes only the <em>model coefficients</em> and <em>intercepts</em> — abstract numerical weights that carry no individual student information — and transmits those to the aggregation server.</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div style="background:rgba(16,185,129,.15);width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center">
+        <i class="ti ti-scale" style="font-size:18px;color:#6ee7b7"></i>
+      </div>
+      <strong style="font-size:13px">Federated Averaging (FedAvg)</strong>
     </div>
-    <div class="card">
-      <h3 style="font-size:1rem; margin-bottom:0.6rem;">🔐 Optional Differential Privacy</h3>
-      <p style="color:var(--muted); font-size:0.875rem; line-height:1.7;">For stronger guarantees, EquiLearn supports adding calibrated Gaussian noise to model updates before transmission (ε-differential privacy). This provides mathematical upper bounds on information leakage, configurable via <code>configs/default.yaml</code>.</p>
+    <p style="color:var(--muted);line-height:1.7">The central server averages weight vectors from all clients. The resulting global model cannot be used to reconstruct any individual student's record — it is a mathematical average of learned patterns, not a stored dataset.</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div style="background:rgba(245,158,11,.15);width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center">
+        <i class="ti ti-lock" style="font-size:18px;color:#fbbf24"></i>
+      </div>
+      <strong style="font-size:13px">Optional Differential Privacy</strong>
     </div>
-    <div class="card">
-      <h3 style="font-size:1rem; margin-bottom:0.6rem;">📋 Audit Logging</h3>
-      <p style="color:var(--muted); font-size:0.875rem; line-height:1.7;">Every federation round is logged with timestamps, participating clients, and round numbers — without recording any student-level data. Audit trails support institutional compliance reviews and FERPA breach investigations.</p>
+    <p style="color:var(--muted);line-height:1.7">For stronger guarantees, EquiLearn supports adding calibrated Gaussian noise to model updates before transmission (ε-differential privacy). Configurable via <code>configs/default.yaml</code>.</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div style="background:rgba(99,102,241,.15);width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center">
+        <i class="ti ti-clipboard-list" style="font-size:18px;color:#a5b4fc"></i>
+      </div>
+      <strong style="font-size:13px">Audit Logging</strong>
     </div>
+    <p style="color:var(--muted);line-height:1.7">Every federation round is logged with timestamps, participating clients, and round numbers — without recording any student-level data. Audit trails support institutional compliance reviews and FERPA breach investigations.</p>
   </div>
 </div>
 
 <!-- Compliance table -->
-<div class="section">
-  <div class="section-header">
-    <span class="dot" style="background:var(--accent2)"></span>
-    <h2>Regulatory Compliance</h2>
-  </div>
-  <div class="card" style="padding:0; overflow:hidden;">
+<div class="sec-hdr">
+  <h2><i class="ti ti-certificate"></i> Regulatory Compliance</h2>
+</div>
+<div class="card gap" style="padding:0;overflow:hidden">
+  <div class="tbl-wrap">
     <table>
       <thead>
-        <tr>
-          <th>Regulation</th>
-          <th>Requirement</th>
-          <th>How EquiLearn Satisfies It</th>
-          <th>Status</th>
-        </tr>
+        <tr><th>Regulation</th><th>Requirement</th><th>How EquiLearn Satisfies It</th><th>Status</th></tr>
       </thead>
       <tbody>
         <tr>
           <td><strong>FERPA</strong></td>
-          <td>Student educational records must not be shared without consent</td>
-          <td>Only model weights are transmitted — no records ever leave the institution</td>
-          <td><span class="badge badge-low">✓ Compliant</span></td>
+          <td style="color:var(--muted)">Student records must not be shared without consent</td>
+          <td style="color:var(--muted)">Only model weights are transmitted — no records leave the institution</td>
+          <td><span class="badge b-low"><i class="ti ti-check" style="font-size:11px"></i> Compliant</span></td>
         </tr>
         <tr>
           <td><strong>GDPR Art. 5</strong></td>
-          <td>Data minimisation — only necessary data processed</td>
-          <td>FL transmits the minimal information needed (weight vectors) not raw data</td>
-          <td><span class="badge badge-low">✓ Compliant</span></td>
+          <td style="color:var(--muted)">Data minimisation — only necessary data processed</td>
+          <td style="color:var(--muted)">FL transmits minimal information (weight vectors) not raw data</td>
+          <td><span class="badge b-low"><i class="ti ti-check" style="font-size:11px"></i> Compliant</span></td>
         </tr>
         <tr>
           <td><strong>GDPR Art. 25</strong></td>
-          <td>Privacy by design and by default</td>
-          <td>Privacy-preserving FL is the architectural default, not an add-on</td>
-          <td><span class="badge badge-low">✓ Compliant</span></td>
+          <td style="color:var(--muted)">Privacy by design and by default</td>
+          <td style="color:var(--muted)">Privacy-preserving FL is the architectural default, not an add-on</td>
+          <td><span class="badge b-low"><i class="ti ti-check" style="font-size:11px"></i> Compliant</span></td>
         </tr>
         <tr>
           <td><strong>COPPA</strong></td>
-          <td>Special protections for under-13 data</td>
-          <td>No biometric/personal data transmitted; ages are not features in the model</td>
-          <td><span class="badge badge-low">✓ Compliant</span></td>
+          <td style="color:var(--muted)">Special protections for under-13 data</td>
+          <td style="color:var(--muted)">No biometric or personal data transmitted; ages are not model features</td>
+          <td><span class="badge b-low"><i class="ti ti-check" style="font-size:11px"></i> Compliant</span></td>
         </tr>
         <tr>
           <td><strong>Differential Privacy</strong></td>
-          <td>Formal mathematical privacy guarantee</td>
-          <td>Optional DP noise injection (Gaussian mechanism, configurable ε)</td>
-          <td><span class="badge badge-medium">⚙ Optional</span></td>
+          <td style="color:var(--muted)">Formal mathematical privacy guarantee</td>
+          <td style="color:var(--muted)">Optional DP noise injection (Gaussian mechanism, configurable ε)</td>
+          <td><span class="badge b-medium"><i class="ti ti-settings" style="font-size:11px"></i> Optional</span></td>
         </tr>
       </tbody>
     </table>
   </div>
 </div>
 
-<!-- Data flow diagram -->
-<div class="section">
-  <div class="section-header">
-    <span class="dot" style="background:var(--accent3)"></span>
-    <h2>Data Flow — What Is and Isn't Shared</h2>
-  </div>
-  <div class="card">
-    <div style="display:grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap:1rem; align-items:center; text-align:center; font-size:0.875rem; overflow-x:auto;">
-      <div style="background:var(--surface2); border-radius:10px; padding:1.25rem;">
-        <div style="font-size:2rem; margin-bottom:0.5rem;">🏫</div>
-        <strong>Institution</strong><br>
-        <span style="color:var(--accent2); font-size:0.8rem;">Raw student data<br>(stays here)</span>
-      </div>
-      <div style="color:var(--muted)">
-        <div style="font-size:0.75rem; margin-bottom:4px;">model weights only</div>
-        ──────→
-      </div>
-      <div style="background:var(--surface2); border-radius:10px; padding:1.25rem;">
-        <div style="font-size:2rem; margin-bottom:0.5rem;">☁️</div>
-        <strong>Flock Server</strong><br>
-        <span style="color:var(--accent); font-size:0.8rem;">FedAvg aggregation<br>(sees only weights)</span>
-      </div>
-      <div style="color:var(--muted)">
-        <div style="font-size:0.75rem; margin-bottom:4px;">global model</div>
-        ──────→
-      </div>
-      <div style="background:var(--surface2); border-radius:10px; padding:1.25rem;">
-        <div style="font-size:2rem; margin-bottom:0.5rem;">📊</div>
-        <strong>Dashboard</strong><br>
-        <span style="color:var(--accent3); font-size:0.8rem;">Anonymized risk scores<br>(IDs only, no PII)</span>
-      </div>
+<!-- Data flow -->
+<div class="sec-hdr">
+  <h2><i class="ti ti-arrows-right-left"></i> Data Flow — What Is and Isn't Shared</h2>
+</div>
+<div class="card gap">
+  <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center;text-align:center">
+    <div style="background:var(--surface2);border-radius:10px;padding:18px 12px">
+      <div style="font-size:26px;margin-bottom:8px">🏫</div>
+      <div style="font-weight:600;font-size:13px;margin-bottom:4px">Institution</div>
+      <div style="font-size:11px;color:#6ee7b7">Raw student data<br>(stays here)</div>
     </div>
-    <p style="color:var(--danger); font-size:0.8rem; margin-top:1.25rem; padding:0.75rem; background:rgba(239,68,68,0.07); border-radius:8px; border-left:3px solid var(--danger);">
-      ❌ <strong>Never transmitted:</strong> student names, grades, transcripts, demographic records, attendance logs, or any personally identifiable information.
-    </p>
+    <div style="color:var(--muted);font-size:11px;white-space:nowrap">
+      <div style="margin-bottom:3px">weights only</div>
+      <div>────→</div>
+    </div>
+    <div style="background:var(--surface2);border-radius:10px;padding:18px 12px">
+      <div style="font-size:26px;margin-bottom:8px">☁️</div>
+      <div style="font-weight:600;font-size:13px;margin-bottom:4px">Flock Server</div>
+      <div style="font-size:11px;color:#a5b4fc">FedAvg aggregation<br>(sees only weights)</div>
+    </div>
+    <div style="color:var(--muted);font-size:11px;white-space:nowrap">
+      <div style="margin-bottom:3px">global model</div>
+      <div>────→</div>
+    </div>
+    <div style="background:var(--surface2);border-radius:10px;padding:18px 12px">
+      <div style="font-size:26px;margin-bottom:8px">📊</div>
+      <div style="font-weight:600;font-size:13px;margin-bottom:4px">Dashboard</div>
+      <div style="font-size:11px;color:#fbbf24">Anonymized IDs<br>+ risk scores only</div>
+    </div>
+  </div>
+  <div style="margin-top:16px;padding:10px 14px;background:rgba(239,68,68,.07);border-left:3px solid var(--danger);border-radius:0 6px 6px 0;font-size:12.5px;color:var(--muted)">
+    <strong style="color:#f87171">Never transmitted:</strong> student names, grades, transcripts, demographic records, attendance logs, or any personally identifiable information.
   </div>
 </div>
+
 {% endblock %}

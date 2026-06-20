@@ -1,19 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Setup Required{% endblock %}
+{% block page_title %}Setup Required{% endblock %}
+{% block page_sub %}Run the federation pipeline to generate data{% endblock %}
+
 {% block content %}
-<div class="page-hero" style="text-align:center; padding: 3rem 2rem;">
-  <div style="font-size:3rem; margin-bottom:1rem;">⚙️</div>
-  <h1 style="margin-bottom:0.75rem;">Run Federation First</h1>
-  <p style="margin-bottom:2rem;">No model data found. Run the federation pipeline to generate results.</p>
-  <div class="card" style="display:inline-block; text-align:left; max-width:500px;">
-    <div class="card-title" style="margin-bottom:0.75rem;">Quick Start</div>
-    <pre style="font-family:monospace; font-size:0.85rem; color:var(--accent2); line-height:1.8;"><code># 1. Generate synthetic school data
-python scripts/generate_data.py
-
-# 2. Run federated learning simulation
-python scripts/run_federation.py
-
-# 3. Refresh this page</code></pre>
+<div style="display:flex;align-items:center;justify-content:center;min-height:60vh">
+  <div class="card" style="max-width:480px;text-align:center">
+    <div style="font-size:40px;margin-bottom:16px">⚙️</div>
+    <h2 style="font-size:16px;font-weight:600;margin-bottom:8px">No model data found</h2>
+    <p style="color:var(--muted);margin-bottom:20px;line-height:1.6">Run the federation pipeline first to generate synthetic school data and train the federated model.</p>
+    <div style="background:var(--surface2);border-radius:8px;padding:16px;text-align:left">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Quick start</div>
+      <pre style="font-size:12.5px;color:#6ee7b7;line-height:1.9;margin:0"><code>python3 scripts/generate_data.py
+python3 scripts/run_federation.py
+python3 scripts/run_dashboard.py</code></pre>
+    </div>
   </div>
 </div>
 {% endblock %}
